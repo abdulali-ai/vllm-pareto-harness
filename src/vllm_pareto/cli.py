@@ -21,6 +21,8 @@ from vllm_pareto.hardware import detect_gpu
 from vllm_pareto.runner import ManagedVllmServer, detect_served_model, run_concurrency_benchmark
 
 
+import utils.transport
+import utils.session
 app = typer.Typer(
     name="vllm-pareto",
     help="vLLM Quantization, Concurrency & Structured-Output Pareto Benchmarking Harness.",
