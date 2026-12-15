@@ -1,0 +1,77 @@
+name: cloud-blackwell-8b-pareto
+description: >-
+  Production/Cloud GPU template (H100 / L40S / RTX 5090 / B200) comparing
+  BF16, FP8, AWQ (W4A16), and native NVFP4 at 7B-8B scale.
+dataset_path: evals/structured_tool_eval.jsonl
+output_dir: results/cloud_blackwell_8b
+host: 127.0.0.1
+port: 8000
+concurrencies: [1, 4, 8, 16, 32]
+decoding_mode: unconstrained
+warmup_requests: 5
+repeats_per_concurrency: 2
+max_tokens: 512
+temperature: 0.0
+request_timeout_s: 120.0
+server_startup_timeout_s: 300.0
+telemetry_poll_interval_s: 0.25
+skip_unsupported_precisions: true
+
+sla:
+  max_ttft_p95_ms: 400.0
+  max_itl_p95_ms: 35.0
+  max_accuracy_drop_pp: 1.5
+
+profiles:
+  - name: bf16
+    precision_family: bf16
+    model: Qwen/Qwen2.5-7B-Instruct
+    dtype: bfloat16
+    quantization: null
+    kv_cache_dtype: auto
+    gpu_memory_utilization: 0.90
+    max_model_len: 4096
+    max_num_seqs: 128
+    enable_auto_tool_choice: true
+    tool_call_parser: hermes
+    min_compute_capability: [8, 0]
+    is_baseline: true
+
+  - name: fp8
+    precision_family: fp8
+    model: RedHatAI/Qwen2.5-7B-Instruct-FP8-dynamic
+    dtype: auto
+    quantization: null
+    kv_cache_dtype: fp8
+    gpu_memory_utilization: 0.90
+    max_model_len: 4096
+    max_num_seqs: 128
+    enable_auto_tool_choice: true
+    tool_call_parser: hermes
+    min_compute_capability: [8, 9]
+
+  - name: awq
+    precision_family: awq
+    model: Qwen/Qwen2.5-7B-Instruct-AWQ
+    dtype: half
+    quantization: awq_marlin
+    kv_cache_dtype: auto
+    gpu_memory_utilization: 0.90
+    max_model_len: 4096
+    max_num_seqs: 128
+    enable_auto_tool_choice: true
+    tool_call_parser: hermes
+    min_compute_capability: [8, 0]
+
+  - name: nvfp4
+    precision_family: nvfp4
+    model: nvidia/Qwen2.5-7B-Instruct-NVFP4
+    dtype: auto
+    quantization: modelopt_fp4
+    kv_cache_dtype: fp8
+    gpu_memory_utilization: 0.90
+    max_model_len: 4096
+    max_num_seqs: 128
+    enable_auto_tool_choice: true
+    tool_call_parser: hermes
+    min_compute_capability: [10, 0]

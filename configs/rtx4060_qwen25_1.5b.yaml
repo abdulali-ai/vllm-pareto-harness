@@ -1,0 +1,100 @@
+name: rtx4060-qwen25-1.5b-pareto
+description: >-
+  RTX 4060 (8 GB VRAM, SM 8.9 Ada Lovelace) quantization x concurrency Pareto sweep
+  on Qwen2.5-1.5B-Instruct comparing BF16, FP8 (W8A8), FP8 + FP8 KV-cache, and AWQ (W4A16).
+  NVFP4 is declared with SM 10.0 requirement and automatically skipped on Ada Lovelace.
+dataset_path: evals/structured_tool_eval.jsonl
+output_dir: results/rtx4060_qwen25_1.5b
+host: 127.0.0.1
+port: 8192
+concurrencies: [1, 4, 8, 16, 32]
+decoding_mode: unconstrained
+warmup_requests: 3
+repeats_per_concurrency: 1
+max_tokens: 448
+temperature: 0.0
+request_timeout_s: 120.0
+server_startup_timeout_s: 480.0
+telemetry_poll_interval_s: 0.30
+skip_unsupported_precisions: true
+
+sla:
+  max_ttft_p95_ms: 500.0
+  max_itl_p95_ms: 40.0
+  max_accuracy_drop_pp: 2.0
+
+profiles:
+  - name: bf16
+    precision_family: bf16
+    model: Qwen/Qwen2.5-1.5B-Instruct
+    dtype: bfloat16
+    quantization: null
+    kv_cache_dtype: auto
+    gpu_memory_utilization: 0.85
+    max_model_len: 2048
+    max_num_seqs: 64
+    enforce_eager: false
+    enable_auto_tool_choice: true
+    tool_call_parser: hermes
+    min_compute_capability: [8, 0]
+    is_baseline: true
+    notes: "Full BF16 weights + BF16 KV cache (accuracy baseline)"
+
+  - name: fp8
+    precision_family: fp8
+    model: RedHatAI/Qwen2.5-1.5B-Instruct-FP8-dynamic
+    dtype: auto
+    quantization: null
+    kv_cache_dtype: auto
+    gpu_memory_utilization: 0.85
+    max_model_len: 2048
+    max_num_seqs: 64
+    enforce_eager: false
+    enable_auto_tool_choice: true
+    tool_call_parser: hermes
+    min_compute_capability: [8, 9]
+    notes: "Native SM 8.9 FP8 W8A8 dynamic quantization"
+
+  - name: fp8_kv8
+    precision_family: fp8
+    model: RedHatAI/Qwen2.5-1.5B-Instruct-FP8-dynamic
+    dtype: auto
+    quantization: null
+    kv_cache_dtype: fp8
+    gpu_memory_utilization: 0.85
+    max_model_len: 2048
+    max_num_seqs: 64
+    enforce_eager: false
+    enable_auto_tool_choice: true
+    tool_call_parser: hermes
+    min_compute_capability: [8, 9]
+    notes: "Native SM 8.9 FP8 weights + FP8 KV-cache for maximum batch concurrency"
+
+  - name: awq
+    precision_family: awq
+    model: Qwen/Qwen2.5-1.5B-Instruct-AWQ
+    dtype: auto
+    quantization: null
+    kv_cache_dtype: auto
+    gpu_memory_utilization: 0.85
+    max_model_len: 2048
+    max_num_seqs: 64
+    enforce_eager: false
+    enable_auto_tool_choice: true
+    tool_call_parser: hermes
+    min_compute_capability: [8, 0]
+    notes: "4-bit AWQ (W4A16) via Marlin Tensor Core kernels"
+
+  - name: nvfp4
+    precision_family: nvfp4
+    model: nvidia/Qwen2.5-1.5B-Instruct-NVFP4
+    dtype: auto
+    quantization: modelopt_fp4
+    kv_cache_dtype: fp8
+    gpu_memory_utilization: 0.85
+    max_model_len: 2048
+    max_num_seqs: 64
+    enable_auto_tool_choice: true
+    tool_call_parser: hermes
+    min_compute_capability: [10, 0]
+    notes: "Blackwell-only native NVFP4 (auto-skipped on SM < 10.0)"

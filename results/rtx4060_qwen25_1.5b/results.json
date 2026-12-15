@@ -1,0 +1,1784 @@
+{
+  "name": "rtx4060-qwen25-1.5b-pareto",
+  "description": "RTX 4060 (8 GB VRAM, SM 8.9 Ada Lovelace) quantization x concurrency Pareto sweep on Qwen2.5-1.5B-Instruct comparing BF16, FP8 (W8A8), FP8 + FP8 KV-cache, and AWQ (W4A16). NVFP4 is declared with SM 10.0 requirement and automatically skipped on Ada Lovelace.",
+  "timestamp_utc": "2026-12-15T08:20:03Z",
+  "hardware": {
+    "index": 0,
+    "name": "NVIDIA GeForce RTX 4060",
+    "total_vram_mib": 8188.0,
+    "total_vram_gb": 8.0,
+    "compute_capability": [
+      8,
+      9
+    ],
+    "sm": "SM 8.9",
+    "driver_version": "620.73.04",
+    "host_os": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43"
+  },
+  "vllm_version": "0.35.0",
+  "dataset_path": "evals/structured_tool_eval.jsonl",
+  "dataset_size": 32,
+  "decoding_mode": "unconstrained",
+  "concurrencies": [
+    1,
+    4,
+    8,
+    16,
+    32
+  ],
+  "sla": {
+    "max_ttft_p95_ms": 500.0,
+    "max_itl_p95_ms": 40.0,
+    "max_accuracy_drop_pp": 2.0
+  },
+  "profiles": {
+    "bf16": {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "precision_family": "bf16",
+      "dtype": "bfloat16",
+      "quantization": null,
+      "kv_cache_dtype": "auto",
+      "is_baseline": true,
+      "notes": "Full BF16 weights + BF16 KV cache (accuracy baseline)",
+      "startup_time_s": 23.08,
+      "memory_footprint": {
+        "model_weights_gib": 2.97,
+        "kv_cache_tokens_capacity": 102400,
+        "kv_cache_max_concurrency_est": 50.0
+      }
+    },
+    "fp8": {
+      "model": "RedHatAI/Qwen2.5-1.5B-Instruct-FP8-dynamic",
+      "precision_family": "fp8",
+      "dtype": "auto",
+      "quantization": null,
+      "kv_cache_dtype": "auto",
+      "is_baseline": false,
+      "notes": "Native SM 8.9 FP8 W8A8 dynamic quantization",
+      "startup_time_s": 309.79,
+      "memory_footprint": {
+        "model_weights_gib": 1.71,
+        "kv_cache_tokens_capacity": 147456,
+        "kv_cache_max_concurrency_est": 72.0
+      }
+    },
+    "awq": {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct-AWQ",
+      "precision_family": "awq",
+      "dtype": "auto",
+      "quantization": null,
+      "kv_cache_dtype": "auto",
+      "is_baseline": false,
+      "notes": "4-bit AWQ (W4A16) via Marlin Tensor Core kernels",
+      "startup_time_s": 218.56,
+      "memory_footprint": {
+        "model_weights_gib": 1.09,
+        "kv_cache_tokens_capacity": 174080,
+        "kv_cache_max_concurrency_est": 85.0
+      }
+    }
+  },
+  "skipped_profiles": [
+    {
+      "name": "fp8_kv8",
+      "model": "RedHatAI/Qwen2.5-1.5B-Instruct-FP8-dynamic",
+      "reason": "vLLM process exited prematurely (code=1) for profile 'fp8_kv8'.\n--- Log tail ---\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/CyberHawk/Desktop/automatedbenchmarking/.venv/lib/python3.11/site-packages/vllm/entrypoints/launchers/api_server"
+    },
+    {
+      "name": "nvfp4",
+      "model": "nvidia/Qwen2.5-1.5B-Instruct-NVFP4",
+      "reason": "requires SM 10.0, detected SM 8.9 (NVIDIA GeForce RTX 4060)"
+    }
+  ],
+  "runs": [
+    {
+      "profile_name": "bf16",
+      "precision_family": "bf16",
+      "model": "bf16",
+      "concurrency": 1,
+      "decoding_mode": "unconstrained",
+      "total_requests": 32,
+      "successful_requests": 32,
+      "failed_requests": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 39.189,
+      "total_prompt_tokens": 19229,
+      "total_completion_tokens": 3031,
+      "output_tokens_per_s": 77.34,
+      "total_tokens_per_s": 568.02,
+      "requests_per_s": 0.817,
+      "ttft_p50_ms": 38.76,
+      "ttft_p95_ms": 155.8,
+      "ttft_p99_ms": 204.02,
+      "ttft_mean_ms": 87.23,
+      "itl_p50_ms": 12.68,
+      "itl_p95_ms": 12.93,
+      "itl_p99_ms": 35.36,
+      "itl_mean_ms": 13.44,
+      "tpot_p50_ms": 12.65,
+      "tpot_p95_ms": 12.66,
+      "e2e_p50_ms": 965.11,
+      "e2e_p95_ms": 2453.89,
+      "composite_accuracy_pct": 96.4,
+      "task_pass_rate_pct": 90.62,
+      "json_parse_rate_pct": 100.0,
+      "json_schema_accuracy_pct": 100.0,
+      "flat_json_accuracy_pct": 98.96,
+      "nested_json_accuracy_pct": 100.0,
+      "tool_name_accuracy_pct": 93.75,
+      "tool_call_accuracy_pct": 93.31,
+      "single_tool_accuracy_pct": 99.12,
+      "multi_tool_accuracy_pct": 87.5,
+      "telemetry": {
+        "gpu": {
+          "samples": 121,
+          "peak_vram_mib": 6446.0,
+          "peak_vram_gb": 6.29,
+          "mean_vram_mib": 6424.2,
+          "mean_vram_gb": 6.27,
+          "total_vram_mib": 8188.0,
+          "peak_vram_pct": 78.72,
+          "mean_gpu_util_pct": 99.9,
+          "peak_gpu_util_pct": 100.0,
+          "mean_power_watts": 0.0,
+          "peak_power_watts": 0.0,
+          "peak_temp_c": 64.1
+        },
+        "vllm": {
+          "samples": 121,
+          "peak_kv_cache_pct": 1.25,
+          "mean_kv_cache_pct": 0.6,
+          "peak_running_requests": 1.0,
+          "peak_waiting_requests": 0.0,
+          "preemptions_delta": 0
+        }
+      },
+      "tokens_per_s_per_gb_vram": 12.3,
+      "tokens_per_s_per_watt": 0.0,
+      "category_breakdown": {
+        "flat_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 98.96,
+          "pass_rate_pct": 87.5
+        },
+        "nested_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "single_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 99.12,
+          "pass_rate_pct": 87.5
+        },
+        "multi_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 87.5,
+          "pass_rate_pct": 87.5
+        }
+      },
+      "sample_failures": [
+        {
+          "item_id": "flat_04_vllm_flags",
+          "category": "flat_json",
+          "composite_score": 0.917,
+          "reasons": [
+            "field_mismatch(kv_cache_dtype): expected='fp8', actual='auto'"
+          ]
+        },
+        {
+          "item_id": "tool_single_07_scale_dryrun",
+          "category": "single_tool",
+          "composite_score": 0.93,
+          "reasons": [
+            "scale_deployment.arg_mismatch(dry_run): expected=True, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_multi_08_abstain_missing_params",
+          "category": "multi_tool",
+          "composite_score": 0.0,
+          "reasons": [
+            "unexpected_tool_call: ['rollback_release']"
+          ]
+        }
+      ]
+    },
+    {
+      "profile_name": "bf16",
+      "precision_family": "bf16",
+      "model": "bf16",
+      "concurrency": 4,
+      "decoding_mode": "unconstrained",
+      "total_requests": 32,
+      "successful_requests": 32,
+      "failed_requests": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 11.516,
+      "total_prompt_tokens": 19229,
+      "total_completion_tokens": 3033,
+      "output_tokens_per_s": 263.38,
+      "total_tokens_per_s": 1933.16,
+      "requests_per_s": 2.779,
+      "ttft_p50_ms": 41.21,
+      "ttft_p95_ms": 167.14,
+      "ttft_p99_ms": 173.67,
+      "ttft_mean_ms": 94.37,
+      "itl_p50_ms": 12.93,
+      "itl_p95_ms": 13.67,
+      "itl_p99_ms": 36.87,
+      "itl_mean_ms": 13.78,
+      "tpot_p50_ms": 12.83,
+      "tpot_p95_ms": 12.96,
+      "e2e_p50_ms": 977.32,
+      "e2e_p95_ms": 2513.91,
+      "composite_accuracy_pct": 96.4,
+      "task_pass_rate_pct": 90.62,
+      "json_parse_rate_pct": 100.0,
+      "json_schema_accuracy_pct": 100.0,
+      "flat_json_accuracy_pct": 98.96,
+      "nested_json_accuracy_pct": 100.0,
+      "tool_name_accuracy_pct": 93.75,
+      "tool_call_accuracy_pct": 93.31,
+      "single_tool_accuracy_pct": 99.12,
+      "multi_tool_accuracy_pct": 87.5,
+      "telemetry": {
+        "gpu": {
+          "samples": 36,
+          "peak_vram_mib": 6446.0,
+          "peak_vram_gb": 6.29,
+          "mean_vram_mib": 6446.0,
+          "mean_vram_gb": 6.29,
+          "total_vram_mib": 8188.0,
+          "peak_vram_pct": 78.72,
+          "mean_gpu_util_pct": 99.9,
+          "peak_gpu_util_pct": 100.0,
+          "mean_power_watts": 0.0,
+          "peak_power_watts": 0.0,
+          "peak_temp_c": 63.6
+        },
+        "vllm": {
+          "samples": 36,
+          "peak_kv_cache_pct": 1.88,
+          "mean_kv_cache_pct": 1.21,
+          "peak_running_requests": 4.0,
+          "peak_waiting_requests": 0.0,
+          "preemptions_delta": 0
+        }
+      },
+      "tokens_per_s_per_gb_vram": 41.87,
+      "tokens_per_s_per_watt": 0.0,
+      "category_breakdown": {
+        "flat_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 98.96,
+          "pass_rate_pct": 87.5
+        },
+        "nested_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "single_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 99.12,
+          "pass_rate_pct": 87.5
+        },
+        "multi_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 87.5,
+          "pass_rate_pct": 87.5
+        }
+      },
+      "sample_failures": [
+        {
+          "item_id": "flat_04_vllm_flags",
+          "category": "flat_json",
+          "composite_score": 0.917,
+          "reasons": [
+            "field_mismatch(kv_cache_dtype): expected='fp8', actual='auto'"
+          ]
+        },
+        {
+          "item_id": "tool_single_07_scale_dryrun",
+          "category": "single_tool",
+          "composite_score": 0.93,
+          "reasons": [
+            "scale_deployment.arg_mismatch(dry_run): expected=True, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_multi_08_abstain_missing_params",
+          "category": "multi_tool",
+          "composite_score": 0.0,
+          "reasons": [
+            "unexpected_tool_call: ['rollback_release']"
+          ]
+        }
+      ]
+    },
+    {
+      "profile_name": "bf16",
+      "precision_family": "bf16",
+      "model": "bf16",
+      "concurrency": 8,
+      "decoding_mode": "unconstrained",
+      "total_requests": 32,
+      "successful_requests": 32,
+      "failed_requests": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 6.425,
+      "total_prompt_tokens": 19229,
+      "total_completion_tokens": 2996,
+      "output_tokens_per_s": 466.27,
+      "total_tokens_per_s": 3458.88,
+      "requests_per_s": 4.98,
+      "ttft_p50_ms": 44.97,
+      "ttft_p95_ms": 176.76,
+      "ttft_p99_ms": 179.75,
+      "ttft_mean_ms": 99.41,
+      "itl_p50_ms": 13.15,
+      "itl_p95_ms": 15.28,
+      "itl_p99_ms": 47.87,
+      "itl_mean_ms": 14.12,
+      "tpot_p50_ms": 13.03,
+      "tpot_p95_ms": 13.29,
+      "e2e_p50_ms": 1006.56,
+      "e2e_p95_ms": 2518.09,
+      "composite_accuracy_pct": 96.4,
+      "task_pass_rate_pct": 90.62,
+      "json_parse_rate_pct": 100.0,
+      "json_schema_accuracy_pct": 100.0,
+      "flat_json_accuracy_pct": 98.96,
+      "nested_json_accuracy_pct": 100.0,
+      "tool_name_accuracy_pct": 93.75,
+      "tool_call_accuracy_pct": 93.31,
+      "single_tool_accuracy_pct": 99.12,
+      "multi_tool_accuracy_pct": 87.5,
+      "telemetry": {
+        "gpu": {
+          "samples": 20,
+          "peak_vram_mib": 6446.0,
+          "peak_vram_gb": 6.29,
+          "mean_vram_mib": 6446.0,
+          "mean_vram_gb": 6.29,
+          "total_vram_mib": 8188.0,
+          "peak_vram_pct": 78.72,
+          "mean_gpu_util_pct": 99.7,
+          "peak_gpu_util_pct": 100.0,
+          "mean_power_watts": 0.0,
+          "peak_power_watts": 0.0,
+          "peak_temp_c": 64.0
+        },
+        "vllm": {
+          "samples": 20,
+          "peak_kv_cache_pct": 3.56,
+          "mean_kv_cache_pct": 1.93,
+          "peak_running_requests": 8.0,
+          "peak_waiting_requests": 0.0,
+          "preemptions_delta": 0
+        }
+      },
+      "tokens_per_s_per_gb_vram": 74.13,
+      "tokens_per_s_per_watt": 0.0,
+      "category_breakdown": {
+        "flat_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 98.96,
+          "pass_rate_pct": 87.5
+        },
+        "nested_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "single_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 99.12,
+          "pass_rate_pct": 87.5
+        },
+        "multi_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 87.5,
+          "pass_rate_pct": 87.5
+        }
+      },
+      "sample_failures": [
+        {
+          "item_id": "flat_04_vllm_flags",
+          "category": "flat_json",
+          "composite_score": 0.917,
+          "reasons": [
+            "field_mismatch(kv_cache_dtype): expected='fp8', actual='auto'"
+          ]
+        },
+        {
+          "item_id": "tool_single_07_scale_dryrun",
+          "category": "single_tool",
+          "composite_score": 0.93,
+          "reasons": [
+            "scale_deployment.arg_mismatch(dry_run): expected=True, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_multi_08_abstain_missing_params",
+          "category": "multi_tool",
+          "composite_score": 0.0,
+          "reasons": [
+            "unexpected_tool_call: ['rollback_release']"
+          ]
+        }
+      ]
+    },
+    {
+      "profile_name": "bf16",
+      "precision_family": "bf16",
+      "model": "bf16",
+      "concurrency": 16,
+      "decoding_mode": "unconstrained",
+      "total_requests": 32,
+      "successful_requests": 32,
+      "failed_requests": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 5.011,
+      "total_prompt_tokens": 19229,
+      "total_completion_tokens": 3049,
+      "output_tokens_per_s": 608.43,
+      "total_tokens_per_s": 4445.62,
+      "requests_per_s": 6.386,
+      "ttft_p50_ms": 88.41,
+      "ttft_p95_ms": 196.59,
+      "ttft_p99_ms": 204.07,
+      "ttft_mean_ms": 121.01,
+      "itl_p50_ms": 13.74,
+      "itl_p95_ms": 18.16,
+      "itl_p99_ms": 40.36,
+      "itl_mean_ms": 14.83,
+      "tpot_p50_ms": 13.38,
+      "tpot_p95_ms": 14.34,
+      "e2e_p50_ms": 1096.97,
+      "e2e_p95_ms": 2777.45,
+      "composite_accuracy_pct": 96.4,
+      "task_pass_rate_pct": 90.62,
+      "json_parse_rate_pct": 100.0,
+      "json_schema_accuracy_pct": 100.0,
+      "flat_json_accuracy_pct": 98.96,
+      "nested_json_accuracy_pct": 100.0,
+      "tool_name_accuracy_pct": 93.75,
+      "tool_call_accuracy_pct": 93.31,
+      "single_tool_accuracy_pct": 99.12,
+      "multi_tool_accuracy_pct": 87.5,
+      "telemetry": {
+        "gpu": {
+          "samples": 16,
+          "peak_vram_mib": 6446.0,
+          "peak_vram_gb": 6.29,
+          "mean_vram_mib": 6446.0,
+          "mean_vram_gb": 6.29,
+          "total_vram_mib": 8188.0,
+          "peak_vram_pct": 78.72,
+          "mean_gpu_util_pct": 98.9,
+          "peak_gpu_util_pct": 100.0,
+          "mean_power_watts": 0.0,
+          "peak_power_watts": 0.0,
+          "peak_temp_c": 64.9
+        },
+        "vllm": {
+          "samples": 16,
+          "peak_kv_cache_pct": 4.63,
+          "mean_kv_cache_pct": 2.56,
+          "peak_running_requests": 16.0,
+          "peak_waiting_requests": 0.0,
+          "preemptions_delta": 0
+        }
+      },
+      "tokens_per_s_per_gb_vram": 96.73,
+      "tokens_per_s_per_watt": 0.0,
+      "category_breakdown": {
+        "flat_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 98.96,
+          "pass_rate_pct": 87.5
+        },
+        "nested_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "single_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 99.12,
+          "pass_rate_pct": 87.5
+        },
+        "multi_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 87.5,
+          "pass_rate_pct": 87.5
+        }
+      },
+      "sample_failures": [
+        {
+          "item_id": "flat_04_vllm_flags",
+          "category": "flat_json",
+          "composite_score": 0.917,
+          "reasons": [
+            "field_mismatch(kv_cache_dtype): expected='fp8', actual='auto'"
+          ]
+        },
+        {
+          "item_id": "tool_single_07_scale_dryrun",
+          "category": "single_tool",
+          "composite_score": 0.93,
+          "reasons": [
+            "scale_deployment.arg_mismatch(dry_run): expected=True, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_multi_08_abstain_missing_params",
+          "category": "multi_tool",
+          "composite_score": 0.0,
+          "reasons": [
+            "unexpected_tool_call: ['rollback_release']"
+          ]
+        }
+      ]
+    },
+    {
+      "profile_name": "bf16",
+      "precision_family": "bf16",
+      "model": "bf16",
+      "concurrency": 32,
+      "decoding_mode": "unconstrained",
+      "total_requests": 32,
+      "successful_requests": 32,
+      "failed_requests": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 3.027,
+      "total_prompt_tokens": 19229,
+      "total_completion_tokens": 3019,
+      "output_tokens_per_s": 997.39,
+      "total_tokens_per_s": 7350.07,
+      "requests_per_s": 10.572,
+      "ttft_p50_ms": 154.2,
+      "ttft_p95_ms": 299.95,
+      "ttft_p99_ms": 308.43,
+      "ttft_mean_ms": 202.78,
+      "itl_p50_ms": 15.45,
+      "itl_p95_ms": 15.92,
+      "itl_p99_ms": 61.6,
+      "itl_mean_ms": 15.91,
+      "tpot_p50_ms": 14.17,
+      "tpot_p95_ms": 16.77,
+      "e2e_p50_ms": 1282.86,
+      "e2e_p95_ms": 2866.8,
+      "composite_accuracy_pct": 96.61,
+      "task_pass_rate_pct": 93.75,
+      "json_parse_rate_pct": 100.0,
+      "json_schema_accuracy_pct": 100.0,
+      "flat_json_accuracy_pct": 98.96,
+      "nested_json_accuracy_pct": 100.0,
+      "tool_name_accuracy_pct": 93.75,
+      "tool_call_accuracy_pct": 93.75,
+      "single_tool_accuracy_pct": 100.0,
+      "multi_tool_accuracy_pct": 87.5,
+      "telemetry": {
+        "gpu": {
+          "samples": 10,
+          "peak_vram_mib": 6446.0,
+          "peak_vram_gb": 6.29,
+          "mean_vram_mib": 6446.0,
+          "mean_vram_gb": 6.29,
+          "total_vram_mib": 8188.0,
+          "peak_vram_pct": 78.72,
+          "mean_gpu_util_pct": 96.9,
+          "peak_gpu_util_pct": 100.0,
+          "mean_power_watts": 0.0,
+          "peak_power_watts": 0.0,
+          "peak_temp_c": 64.5
+        },
+        "vllm": {
+          "samples": 10,
+          "peak_kv_cache_pct": 6.82,
+          "mean_kv_cache_pct": 3.89,
+          "peak_running_requests": 32.0,
+          "peak_waiting_requests": 0.0,
+          "preemptions_delta": 0
+        }
+      },
+      "tokens_per_s_per_gb_vram": 158.57,
+      "tokens_per_s_per_watt": 0.0,
+      "category_breakdown": {
+        "flat_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 98.96,
+          "pass_rate_pct": 87.5
+        },
+        "nested_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "single_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "multi_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 87.5,
+          "pass_rate_pct": 87.5
+        }
+      },
+      "sample_failures": [
+        {
+          "item_id": "flat_04_vllm_flags",
+          "category": "flat_json",
+          "composite_score": 0.917,
+          "reasons": [
+            "field_mismatch(kv_cache_dtype): expected='fp8', actual='auto'"
+          ]
+        },
+        {
+          "item_id": "tool_multi_08_abstain_missing_params",
+          "category": "multi_tool",
+          "composite_score": 0.0,
+          "reasons": [
+            "unexpected_tool_call: ['rollback_release']"
+          ]
+        }
+      ]
+    },
+    {
+      "profile_name": "fp8",
+      "precision_family": "fp8",
+      "model": "fp8",
+      "concurrency": 1,
+      "decoding_mode": "unconstrained",
+      "total_requests": 32,
+      "successful_requests": 32,
+      "failed_requests": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 29.314,
+      "total_prompt_tokens": 19229,
+      "total_completion_tokens": 3084,
+      "output_tokens_per_s": 105.21,
+      "total_tokens_per_s": 761.18,
+      "requests_per_s": 1.092,
+      "ttft_p50_ms": 28.73,
+      "ttft_p95_ms": 115.62,
+      "ttft_p99_ms": 149.22,
+      "ttft_mean_ms": 64.98,
+      "itl_p50_ms": 9.32,
+      "itl_p95_ms": 9.54,
+      "itl_p99_ms": 18.88,
+      "itl_mean_ms": 9.86,
+      "tpot_p50_ms": 9.28,
+      "tpot_p95_ms": 9.3,
+      "e2e_p50_ms": 715.13,
+      "e2e_p95_ms": 1822.31,
+      "composite_accuracy_pct": 96.88,
+      "task_pass_rate_pct": 96.88,
+      "json_parse_rate_pct": 100.0,
+      "json_schema_accuracy_pct": 100.0,
+      "flat_json_accuracy_pct": 100.0,
+      "nested_json_accuracy_pct": 100.0,
+      "tool_name_accuracy_pct": 93.75,
+      "tool_call_accuracy_pct": 93.75,
+      "single_tool_accuracy_pct": 100.0,
+      "multi_tool_accuracy_pct": 87.5,
+      "telemetry": {
+        "gpu": {
+          "samples": 91,
+          "peak_vram_mib": 6422.0,
+          "peak_vram_gb": 6.27,
+          "mean_vram_mib": 6397.2,
+          "mean_vram_gb": 6.25,
+          "total_vram_mib": 8188.0,
+          "peak_vram_pct": 78.43,
+          "mean_gpu_util_pct": 99.9,
+          "peak_gpu_util_pct": 100.0,
+          "mean_power_watts": 0.0,
+          "peak_power_watts": 0.0,
+          "peak_temp_c": 56.0
+        },
+        "vllm": {
+          "samples": 91,
+          "peak_kv_cache_pct": 0.87,
+          "mean_kv_cache_pct": 0.43,
+          "peak_running_requests": 1.0,
+          "peak_waiting_requests": 0.0,
+          "preemptions_delta": 0
+        }
+      },
+      "tokens_per_s_per_gb_vram": 16.78,
+      "tokens_per_s_per_watt": 0.0,
+      "category_breakdown": {
+        "flat_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "nested_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "single_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "multi_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 87.5,
+          "pass_rate_pct": 87.5
+        }
+      },
+      "sample_failures": [
+        {
+          "item_id": "tool_multi_08_abstain_missing_params",
+          "category": "multi_tool",
+          "composite_score": 0.0,
+          "reasons": [
+            "unexpected_tool_call: ['rollback_release']"
+          ]
+        }
+      ]
+    },
+    {
+      "profile_name": "fp8",
+      "precision_family": "fp8",
+      "model": "fp8",
+      "concurrency": 4,
+      "decoding_mode": "unconstrained",
+      "total_requests": 32,
+      "successful_requests": 32,
+      "failed_requests": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 8.629,
+      "total_prompt_tokens": 19229,
+      "total_completion_tokens": 3050,
+      "output_tokens_per_s": 353.48,
+      "total_tokens_per_s": 2582.02,
+      "requests_per_s": 3.709,
+      "ttft_p50_ms": 37.49,
+      "ttft_p95_ms": 124.87,
+      "ttft_p99_ms": 129.78,
+      "ttft_mean_ms": 71.03,
+      "itl_p50_ms": 9.49,
+      "itl_p95_ms": 10.12,
+      "itl_p99_ms": 24.79,
+      "itl_mean_ms": 10.12,
+      "tpot_p50_ms": 9.39,
+      "tpot_p95_ms": 9.51,
+      "e2e_p50_ms": 730.16,
+      "e2e_p95_ms": 1838.02,
+      "composite_accuracy_pct": 96.66,
+      "task_pass_rate_pct": 93.75,
+      "json_parse_rate_pct": 100.0,
+      "json_schema_accuracy_pct": 100.0,
+      "flat_json_accuracy_pct": 100.0,
+      "nested_json_accuracy_pct": 100.0,
+      "tool_name_accuracy_pct": 93.75,
+      "tool_call_accuracy_pct": 93.31,
+      "single_tool_accuracy_pct": 99.12,
+      "multi_tool_accuracy_pct": 87.5,
+      "telemetry": {
+        "gpu": {
+          "samples": 27,
+          "peak_vram_mib": 6422.0,
+          "peak_vram_gb": 6.27,
+          "mean_vram_mib": 6422.0,
+          "mean_vram_gb": 6.27,
+          "total_vram_mib": 8188.0,
+          "peak_vram_pct": 78.43,
+          "mean_gpu_util_pct": 100.0,
+          "peak_gpu_util_pct": 100.0,
+          "mean_power_watts": 0.0,
+          "peak_power_watts": 0.0,
+          "peak_temp_c": 56.9
+        },
+        "vllm": {
+          "samples": 27,
+          "peak_kv_cache_pct": 1.43,
+          "mean_kv_cache_pct": 0.86,
+          "peak_running_requests": 4.0,
+          "peak_waiting_requests": 0.0,
+          "preemptions_delta": 0
+        }
+      },
+      "tokens_per_s_per_gb_vram": 56.38,
+      "tokens_per_s_per_watt": 0.0,
+      "category_breakdown": {
+        "flat_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "nested_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "single_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 99.12,
+          "pass_rate_pct": 87.5
+        },
+        "multi_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 87.5,
+          "pass_rate_pct": 87.5
+        }
+      },
+      "sample_failures": [
+        {
+          "item_id": "tool_single_07_scale_dryrun",
+          "category": "single_tool",
+          "composite_score": 0.93,
+          "reasons": [
+            "scale_deployment.arg_mismatch(dry_run): expected=True, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_multi_08_abstain_missing_params",
+          "category": "multi_tool",
+          "composite_score": 0.0,
+          "reasons": [
+            "unexpected_tool_call: ['rollback_release']"
+          ]
+        }
+      ]
+    },
+    {
+      "profile_name": "fp8",
+      "precision_family": "fp8",
+      "model": "fp8",
+      "concurrency": 8,
+      "decoding_mode": "unconstrained",
+      "total_requests": 32,
+      "successful_requests": 32,
+      "failed_requests": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 5.341,
+      "total_prompt_tokens": 19229,
+      "total_completion_tokens": 3067,
+      "output_tokens_per_s": 574.26,
+      "total_tokens_per_s": 4174.64,
+      "requests_per_s": 5.992,
+      "ttft_p50_ms": 36.72,
+      "ttft_p95_ms": 131.13,
+      "ttft_p99_ms": 135.14,
+      "ttft_mean_ms": 75.68,
+      "itl_p50_ms": 9.71,
+      "itl_p95_ms": 12.04,
+      "itl_p99_ms": 23.59,
+      "itl_mean_ms": 10.45,
+      "tpot_p50_ms": 9.59,
+      "tpot_p95_ms": 9.86,
+      "e2e_p50_ms": 753.91,
+      "e2e_p95_ms": 1922.58,
+      "composite_accuracy_pct": 96.88,
+      "task_pass_rate_pct": 96.88,
+      "json_parse_rate_pct": 100.0,
+      "json_schema_accuracy_pct": 100.0,
+      "flat_json_accuracy_pct": 100.0,
+      "nested_json_accuracy_pct": 100.0,
+      "tool_name_accuracy_pct": 93.75,
+      "tool_call_accuracy_pct": 93.75,
+      "single_tool_accuracy_pct": 100.0,
+      "multi_tool_accuracy_pct": 87.5,
+      "telemetry": {
+        "gpu": {
+          "samples": 17,
+          "peak_vram_mib": 6422.0,
+          "peak_vram_gb": 6.27,
+          "mean_vram_mib": 6422.0,
+          "mean_vram_gb": 6.27,
+          "total_vram_mib": 8188.0,
+          "peak_vram_pct": 78.43,
+          "mean_gpu_util_pct": 99.4,
+          "peak_gpu_util_pct": 100.0,
+          "mean_power_watts": 0.0,
+          "peak_power_watts": 0.0,
+          "peak_temp_c": 58.2
+        },
+        "vllm": {
+          "samples": 17,
+          "peak_kv_cache_pct": 2.48,
+          "mean_kv_cache_pct": 1.27,
+          "peak_running_requests": 8.0,
+          "peak_waiting_requests": 0.0,
+          "preemptions_delta": 0
+        }
+      },
+      "tokens_per_s_per_gb_vram": 91.59,
+      "tokens_per_s_per_watt": 0.0,
+      "category_breakdown": {
+        "flat_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "nested_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "single_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "multi_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 87.5,
+          "pass_rate_pct": 87.5
+        }
+      },
+      "sample_failures": [
+        {
+          "item_id": "tool_multi_08_abstain_missing_params",
+          "category": "multi_tool",
+          "composite_score": 0.0,
+          "reasons": [
+            "unexpected_tool_call: ['rollback_release']"
+          ]
+        }
+      ]
+    },
+    {
+      "profile_name": "fp8",
+      "precision_family": "fp8",
+      "model": "fp8",
+      "concurrency": 16,
+      "decoding_mode": "unconstrained",
+      "total_requests": 32,
+      "successful_requests": 32,
+      "failed_requests": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 3.773,
+      "total_prompt_tokens": 19229,
+      "total_completion_tokens": 3053,
+      "output_tokens_per_s": 809.16,
+      "total_tokens_per_s": 5905.54,
+      "requests_per_s": 8.481,
+      "ttft_p50_ms": 56.52,
+      "ttft_p95_ms": 152.26,
+      "ttft_p99_ms": 158.01,
+      "ttft_mean_ms": 94.73,
+      "itl_p50_ms": 10.24,
+      "itl_p95_ms": 15.33,
+      "itl_p99_ms": 31.69,
+      "itl_mean_ms": 11.07,
+      "tpot_p50_ms": 9.85,
+      "tpot_p95_ms": 10.69,
+      "e2e_p50_ms": 815.2,
+      "e2e_p95_ms": 2081.29,
+      "composite_accuracy_pct": 96.4,
+      "task_pass_rate_pct": 90.62,
+      "json_parse_rate_pct": 100.0,
+      "json_schema_accuracy_pct": 100.0,
+      "flat_json_accuracy_pct": 98.96,
+      "nested_json_accuracy_pct": 100.0,
+      "tool_name_accuracy_pct": 93.75,
+      "tool_call_accuracy_pct": 93.31,
+      "single_tool_accuracy_pct": 99.12,
+      "multi_tool_accuracy_pct": 87.5,
+      "telemetry": {
+        "gpu": {
+          "samples": 12,
+          "peak_vram_mib": 6422.0,
+          "peak_vram_gb": 6.27,
+          "mean_vram_mib": 6422.0,
+          "mean_vram_gb": 6.27,
+          "total_vram_mib": 8188.0,
+          "peak_vram_pct": 78.43,
+          "mean_gpu_util_pct": 100.0,
+          "peak_gpu_util_pct": 100.0,
+          "mean_power_watts": 0.0,
+          "peak_power_watts": 0.0,
+          "peak_temp_c": 59.0
+        },
+        "vllm": {
+          "samples": 12,
+          "peak_kv_cache_pct": 3.34,
+          "mean_kv_cache_pct": 1.78,
+          "peak_running_requests": 16.0,
+          "peak_waiting_requests": 0.0,
+          "preemptions_delta": 0
+        }
+      },
+      "tokens_per_s_per_gb_vram": 129.05,
+      "tokens_per_s_per_watt": 0.0,
+      "category_breakdown": {
+        "flat_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 98.96,
+          "pass_rate_pct": 87.5
+        },
+        "nested_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "single_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 99.12,
+          "pass_rate_pct": 87.5
+        },
+        "multi_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 87.5,
+          "pass_rate_pct": 87.5
+        }
+      },
+      "sample_failures": [
+        {
+          "item_id": "flat_04_vllm_flags",
+          "category": "flat_json",
+          "composite_score": 0.917,
+          "reasons": [
+            "field_mismatch(kv_cache_dtype): expected='fp8', actual='auto'"
+          ]
+        },
+        {
+          "item_id": "tool_single_07_scale_dryrun",
+          "category": "single_tool",
+          "composite_score": 0.93,
+          "reasons": [
+            "scale_deployment.arg_mismatch(dry_run): expected=True, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_multi_08_abstain_missing_params",
+          "category": "multi_tool",
+          "composite_score": 0.0,
+          "reasons": [
+            "unexpected_tool_call: ['rollback_release']"
+          ]
+        }
+      ]
+    },
+    {
+      "profile_name": "fp8",
+      "precision_family": "fp8",
+      "model": "fp8",
+      "concurrency": 32,
+      "decoding_mode": "unconstrained",
+      "total_requests": 32,
+      "successful_requests": 32,
+      "failed_requests": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 2.947,
+      "total_prompt_tokens": 19229,
+      "total_completion_tokens": 3084,
+      "output_tokens_per_s": 1046.32,
+      "total_tokens_per_s": 7570.22,
+      "requests_per_s": 10.857,
+      "ttft_p50_ms": 104.02,
+      "ttft_p95_ms": 224.74,
+      "ttft_p99_ms": 225.09,
+      "ttft_mean_ms": 149.18,
+      "itl_p50_ms": 11.79,
+      "itl_p95_ms": 12.48,
+      "itl_p99_ms": 43.29,
+      "itl_mean_ms": 12.08,
+      "tpot_p50_ms": 10.7,
+      "tpot_p95_ms": 12.3,
+      "e2e_p50_ms": 990.75,
+      "e2e_p95_ms": 2152.95,
+      "composite_accuracy_pct": 96.66,
+      "task_pass_rate_pct": 93.75,
+      "json_parse_rate_pct": 100.0,
+      "json_schema_accuracy_pct": 100.0,
+      "flat_json_accuracy_pct": 100.0,
+      "nested_json_accuracy_pct": 100.0,
+      "tool_name_accuracy_pct": 93.75,
+      "tool_call_accuracy_pct": 93.31,
+      "single_tool_accuracy_pct": 99.12,
+      "multi_tool_accuracy_pct": 87.5,
+      "telemetry": {
+        "gpu": {
+          "samples": 10,
+          "peak_vram_mib": 6422.0,
+          "peak_vram_gb": 6.27,
+          "mean_vram_mib": 6422.0,
+          "mean_vram_gb": 6.27,
+          "total_vram_mib": 8188.0,
+          "peak_vram_pct": 78.43,
+          "mean_gpu_util_pct": 100.0,
+          "peak_gpu_util_pct": 100.0,
+          "mean_power_watts": 0.0,
+          "peak_power_watts": 0.0,
+          "peak_temp_c": 59.2
+        },
+        "vllm": {
+          "samples": 10,
+          "peak_kv_cache_pct": 4.65,
+          "mean_kv_cache_pct": 2.17,
+          "peak_running_requests": 32.0,
+          "peak_waiting_requests": 0.0,
+          "preemptions_delta": 0
+        }
+      },
+      "tokens_per_s_per_gb_vram": 166.88,
+      "tokens_per_s_per_watt": 0.0,
+      "category_breakdown": {
+        "flat_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "nested_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "single_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 99.12,
+          "pass_rate_pct": 87.5
+        },
+        "multi_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 87.5,
+          "pass_rate_pct": 87.5
+        }
+      },
+      "sample_failures": [
+        {
+          "item_id": "tool_single_07_scale_dryrun",
+          "category": "single_tool",
+          "composite_score": 0.93,
+          "reasons": [
+            "scale_deployment.arg_mismatch(dry_run): expected=True, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_multi_08_abstain_missing_params",
+          "category": "multi_tool",
+          "composite_score": 0.0,
+          "reasons": [
+            "unexpected_tool_call: ['rollback_release']"
+          ]
+        }
+      ]
+    },
+    {
+      "profile_name": "awq",
+      "precision_family": "awq",
+      "model": "awq",
+      "concurrency": 1,
+      "decoding_mode": "unconstrained",
+      "total_requests": 32,
+      "successful_requests": 32,
+      "failed_requests": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 16.551,
+      "total_prompt_tokens": 19229,
+      "total_completion_tokens": 2981,
+      "output_tokens_per_s": 180.1,
+      "total_tokens_per_s": 1341.87,
+      "requests_per_s": 1.933,
+      "ttft_p50_ms": 31.05,
+      "ttft_p95_ms": 70.49,
+      "ttft_p99_ms": 128.39,
+      "ttft_mean_ms": 45.63,
+      "itl_p50_ms": 5.35,
+      "itl_p95_ms": 5.51,
+      "itl_p99_ms": 19.86,
+      "itl_mean_ms": 5.67,
+      "tpot_p50_ms": 5.33,
+      "tpot_p95_ms": 5.34,
+      "e2e_p50_ms": 393.56,
+      "e2e_p95_ms": 1049.25,
+      "composite_accuracy_pct": 95.59,
+      "task_pass_rate_pct": 87.5,
+      "json_parse_rate_pct": 100.0,
+      "json_schema_accuracy_pct": 100.0,
+      "flat_json_accuracy_pct": 97.92,
+      "nested_json_accuracy_pct": 100.0,
+      "tool_name_accuracy_pct": 93.75,
+      "tool_call_accuracy_pct": 92.22,
+      "single_tool_accuracy_pct": 96.94,
+      "multi_tool_accuracy_pct": 87.5,
+      "telemetry": {
+        "gpu": {
+          "samples": 52,
+          "peak_vram_mib": 6472.0,
+          "peak_vram_gb": 6.32,
+          "mean_vram_mib": 6433.7,
+          "mean_vram_gb": 6.28,
+          "total_vram_mib": 8188.0,
+          "peak_vram_pct": 79.04,
+          "mean_gpu_util_pct": 99.8,
+          "peak_gpu_util_pct": 100.0,
+          "mean_power_watts": 0.0,
+          "peak_power_watts": 0.0,
+          "peak_temp_c": 56.4
+        },
+        "vllm": {
+          "samples": 52,
+          "peak_kv_cache_pct": 0.7,
+          "mean_kv_cache_pct": 0.36,
+          "peak_running_requests": 1.0,
+          "peak_waiting_requests": 0.0,
+          "preemptions_delta": 0
+        }
+      },
+      "tokens_per_s_per_gb_vram": 28.5,
+      "tokens_per_s_per_watt": 0.0,
+      "category_breakdown": {
+        "flat_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 97.92,
+          "pass_rate_pct": 87.5
+        },
+        "nested_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "single_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 96.94,
+          "pass_rate_pct": 75.0
+        },
+        "multi_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 87.5,
+          "pass_rate_pct": 87.5
+        }
+      },
+      "sample_failures": [
+        {
+          "item_id": "flat_04_vllm_flags",
+          "category": "flat_json",
+          "composite_score": 0.833,
+          "reasons": [
+            "field_mismatch(model_id): expected='Qwen/Qwen2.5-72B-Instruct', actual='Qwen'",
+            "field_mismatch(kv_cache_dtype): expected='fp8', actual='auto'"
+          ]
+        },
+        {
+          "item_id": "tool_single_05_logs",
+          "category": "single_tool",
+          "composite_score": 0.825,
+          "reasons": [
+            "query_inference_logs.arg_mismatch(min_latency_ms): expected=2000, actual=None",
+            "query_inference_logs.arg_mismatch(status_code): expected=504, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_single_07_scale_dryrun",
+          "category": "single_tool",
+          "composite_score": 0.93,
+          "reasons": [
+            "scale_deployment.arg_mismatch(dry_run): expected=True, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_multi_08_abstain_missing_params",
+          "category": "multi_tool",
+          "composite_score": 0.0,
+          "reasons": [
+            "unexpected_tool_call: ['rollback_release']"
+          ]
+        }
+      ]
+    },
+    {
+      "profile_name": "awq",
+      "precision_family": "awq",
+      "model": "awq",
+      "concurrency": 4,
+      "decoding_mode": "unconstrained",
+      "total_requests": 32,
+      "successful_requests": 32,
+      "failed_requests": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 5.229,
+      "total_prompt_tokens": 19229,
+      "total_completion_tokens": 3045,
+      "output_tokens_per_s": 582.33,
+      "total_tokens_per_s": 4259.69,
+      "requests_per_s": 6.12,
+      "ttft_p50_ms": 24.17,
+      "ttft_p95_ms": 77.61,
+      "ttft_p99_ms": 78.52,
+      "ttft_mean_ms": 44.58,
+      "itl_p50_ms": 5.51,
+      "itl_p95_ms": 6.07,
+      "itl_p99_ms": 17.62,
+      "itl_mean_ms": 5.96,
+      "tpot_p50_ms": 5.44,
+      "tpot_p95_ms": 5.59,
+      "e2e_p50_ms": 399.12,
+      "e2e_p95_ms": 1078.03,
+      "composite_accuracy_pct": 95.59,
+      "task_pass_rate_pct": 87.5,
+      "json_parse_rate_pct": 100.0,
+      "json_schema_accuracy_pct": 100.0,
+      "flat_json_accuracy_pct": 97.92,
+      "nested_json_accuracy_pct": 100.0,
+      "tool_name_accuracy_pct": 93.75,
+      "tool_call_accuracy_pct": 92.22,
+      "single_tool_accuracy_pct": 96.94,
+      "multi_tool_accuracy_pct": 87.5,
+      "telemetry": {
+        "gpu": {
+          "samples": 17,
+          "peak_vram_mib": 6472.0,
+          "peak_vram_gb": 6.32,
+          "mean_vram_mib": 6472.0,
+          "mean_vram_gb": 6.32,
+          "total_vram_mib": 8188.0,
+          "peak_vram_pct": 79.04,
+          "mean_gpu_util_pct": 100.0,
+          "peak_gpu_util_pct": 100.0,
+          "mean_power_watts": 0.0,
+          "peak_power_watts": 0.0,
+          "peak_temp_c": 56.8
+        },
+        "vllm": {
+          "samples": 17,
+          "peak_kv_cache_pct": 0.96,
+          "mean_kv_cache_pct": 0.7,
+          "peak_running_requests": 4.0,
+          "peak_waiting_requests": 0.0,
+          "preemptions_delta": 0
+        }
+      },
+      "tokens_per_s_per_gb_vram": 92.14,
+      "tokens_per_s_per_watt": 0.0,
+      "category_breakdown": {
+        "flat_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 97.92,
+          "pass_rate_pct": 87.5
+        },
+        "nested_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "single_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 96.94,
+          "pass_rate_pct": 75.0
+        },
+        "multi_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 87.5,
+          "pass_rate_pct": 87.5
+        }
+      },
+      "sample_failures": [
+        {
+          "item_id": "flat_04_vllm_flags",
+          "category": "flat_json",
+          "composite_score": 0.833,
+          "reasons": [
+            "field_mismatch(model_id): expected='Qwen/Qwen2.5-72B-Instruct', actual='Qwen'",
+            "field_mismatch(kv_cache_dtype): expected='fp8', actual='auto'"
+          ]
+        },
+        {
+          "item_id": "tool_single_05_logs",
+          "category": "single_tool",
+          "composite_score": 0.825,
+          "reasons": [
+            "query_inference_logs.arg_mismatch(min_latency_ms): expected=2000, actual=None",
+            "query_inference_logs.arg_mismatch(status_code): expected=504, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_single_07_scale_dryrun",
+          "category": "single_tool",
+          "composite_score": 0.93,
+          "reasons": [
+            "scale_deployment.arg_mismatch(dry_run): expected=True, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_multi_08_abstain_missing_params",
+          "category": "multi_tool",
+          "composite_score": 0.0,
+          "reasons": [
+            "unexpected_tool_call: ['rollback_release']"
+          ]
+        }
+      ]
+    },
+    {
+      "profile_name": "awq",
+      "precision_family": "awq",
+      "model": "awq",
+      "concurrency": 8,
+      "decoding_mode": "unconstrained",
+      "total_requests": 32,
+      "successful_requests": 32,
+      "failed_requests": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 2.927,
+      "total_prompt_tokens": 19229,
+      "total_completion_tokens": 2981,
+      "output_tokens_per_s": 1018.56,
+      "total_tokens_per_s": 7588.82,
+      "requests_per_s": 10.934,
+      "ttft_p50_ms": 32.52,
+      "ttft_p95_ms": 87.02,
+      "ttft_p99_ms": 88.32,
+      "ttft_mean_ms": 52.7,
+      "itl_p50_ms": 5.73,
+      "itl_p95_ms": 9.03,
+      "itl_p99_ms": 23.04,
+      "itl_mean_ms": 6.35,
+      "tpot_p50_ms": 5.67,
+      "tpot_p95_ms": 6.0,
+      "e2e_p50_ms": 443.07,
+      "e2e_p95_ms": 1160.26,
+      "composite_accuracy_pct": 95.59,
+      "task_pass_rate_pct": 87.5,
+      "json_parse_rate_pct": 100.0,
+      "json_schema_accuracy_pct": 100.0,
+      "flat_json_accuracy_pct": 97.92,
+      "nested_json_accuracy_pct": 100.0,
+      "tool_name_accuracy_pct": 93.75,
+      "tool_call_accuracy_pct": 92.22,
+      "single_tool_accuracy_pct": 96.94,
+      "multi_tool_accuracy_pct": 87.5,
+      "telemetry": {
+        "gpu": {
+          "samples": 10,
+          "peak_vram_mib": 6472.0,
+          "peak_vram_gb": 6.32,
+          "mean_vram_mib": 6472.0,
+          "mean_vram_gb": 6.32,
+          "total_vram_mib": 8188.0,
+          "peak_vram_pct": 79.04,
+          "mean_gpu_util_pct": 100.0,
+          "peak_gpu_util_pct": 100.0,
+          "mean_power_watts": 0.0,
+          "peak_power_watts": 0.0,
+          "peak_temp_c": 57.3
+        },
+        "vllm": {
+          "samples": 10,
+          "peak_kv_cache_pct": 2.02,
+          "mean_kv_cache_pct": 1.07,
+          "peak_running_requests": 8.0,
+          "peak_waiting_requests": 0.0,
+          "preemptions_delta": 0
+        }
+      },
+      "tokens_per_s_per_gb_vram": 161.16,
+      "tokens_per_s_per_watt": 0.0,
+      "category_breakdown": {
+        "flat_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 97.92,
+          "pass_rate_pct": 87.5
+        },
+        "nested_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "single_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 96.94,
+          "pass_rate_pct": 75.0
+        },
+        "multi_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 87.5,
+          "pass_rate_pct": 87.5
+        }
+      },
+      "sample_failures": [
+        {
+          "item_id": "flat_04_vllm_flags",
+          "category": "flat_json",
+          "composite_score": 0.833,
+          "reasons": [
+            "field_mismatch(model_id): expected='Qwen/Qwen2.5-72B-Instruct', actual='Qwen'",
+            "field_mismatch(kv_cache_dtype): expected='fp8', actual='auto'"
+          ]
+        },
+        {
+          "item_id": "tool_single_05_logs",
+          "category": "single_tool",
+          "composite_score": 0.825,
+          "reasons": [
+            "query_inference_logs.arg_mismatch(min_latency_ms): expected=2000, actual=None",
+            "query_inference_logs.arg_mismatch(status_code): expected=504, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_single_07_scale_dryrun",
+          "category": "single_tool",
+          "composite_score": 0.93,
+          "reasons": [
+            "scale_deployment.arg_mismatch(dry_run): expected=True, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_multi_08_abstain_missing_params",
+          "category": "multi_tool",
+          "composite_score": 0.0,
+          "reasons": [
+            "unexpected_tool_call: ['rollback_release']"
+          ]
+        }
+      ]
+    },
+    {
+      "profile_name": "awq",
+      "precision_family": "awq",
+      "model": "awq",
+      "concurrency": 16,
+      "decoding_mode": "unconstrained",
+      "total_requests": 32,
+      "successful_requests": 32,
+      "failed_requests": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 2.074,
+      "total_prompt_tokens": 19229,
+      "total_completion_tokens": 2981,
+      "output_tokens_per_s": 1437.57,
+      "total_tokens_per_s": 10710.62,
+      "requests_per_s": 15.432,
+      "ttft_p50_ms": 59.45,
+      "ttft_p95_ms": 127.27,
+      "ttft_p99_ms": 131.38,
+      "ttft_mean_ms": 79.62,
+      "itl_p50_ms": 6.31,
+      "itl_p95_ms": 12.47,
+      "itl_p99_ms": 25.35,
+      "itl_mean_ms": 7.03,
+      "tpot_p50_ms": 6.08,
+      "tpot_p95_ms": 7.02,
+      "e2e_p50_ms": 517.73,
+      "e2e_p95_ms": 1264.62,
+      "composite_accuracy_pct": 95.59,
+      "task_pass_rate_pct": 87.5,
+      "json_parse_rate_pct": 100.0,
+      "json_schema_accuracy_pct": 100.0,
+      "flat_json_accuracy_pct": 97.92,
+      "nested_json_accuracy_pct": 100.0,
+      "tool_name_accuracy_pct": 93.75,
+      "tool_call_accuracy_pct": 92.22,
+      "single_tool_accuracy_pct": 96.94,
+      "multi_tool_accuracy_pct": 87.5,
+      "telemetry": {
+        "gpu": {
+          "samples": 7,
+          "peak_vram_mib": 6472.0,
+          "peak_vram_gb": 6.32,
+          "mean_vram_mib": 6472.0,
+          "mean_vram_gb": 6.32,
+          "total_vram_mib": 8188.0,
+          "peak_vram_pct": 79.04,
+          "mean_gpu_util_pct": 100.0,
+          "peak_gpu_util_pct": 100.0,
+          "mean_power_watts": 0.0,
+          "peak_power_watts": 0.0,
+          "peak_temp_c": 58.9
+        },
+        "vllm": {
+          "samples": 7,
+          "peak_kv_cache_pct": 2.57,
+          "mean_kv_cache_pct": 1.5,
+          "peak_running_requests": 16.0,
+          "peak_waiting_requests": 0.0,
+          "preemptions_delta": 0
+        }
+      },
+      "tokens_per_s_per_gb_vram": 227.46,
+      "tokens_per_s_per_watt": 0.0,
+      "category_breakdown": {
+        "flat_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 97.92,
+          "pass_rate_pct": 87.5
+        },
+        "nested_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "single_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 96.94,
+          "pass_rate_pct": 75.0
+        },
+        "multi_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 87.5,
+          "pass_rate_pct": 87.5
+        }
+      },
+      "sample_failures": [
+        {
+          "item_id": "flat_04_vllm_flags",
+          "category": "flat_json",
+          "composite_score": 0.833,
+          "reasons": [
+            "field_mismatch(model_id): expected='Qwen/Qwen2.5-72B-Instruct', actual='Qwen'",
+            "field_mismatch(kv_cache_dtype): expected='fp8', actual='auto'"
+          ]
+        },
+        {
+          "item_id": "tool_single_05_logs",
+          "category": "single_tool",
+          "composite_score": 0.825,
+          "reasons": [
+            "query_inference_logs.arg_mismatch(min_latency_ms): expected=2000, actual=None",
+            "query_inference_logs.arg_mismatch(status_code): expected=504, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_single_07_scale_dryrun",
+          "category": "single_tool",
+          "composite_score": 0.93,
+          "reasons": [
+            "scale_deployment.arg_mismatch(dry_run): expected=True, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_multi_08_abstain_missing_params",
+          "category": "multi_tool",
+          "composite_score": 0.0,
+          "reasons": [
+            "unexpected_tool_call: ['rollback_release']"
+          ]
+        }
+      ]
+    },
+    {
+      "profile_name": "awq",
+      "precision_family": "awq",
+      "model": "awq",
+      "concurrency": 32,
+      "decoding_mode": "unconstrained",
+      "total_requests": 32,
+      "successful_requests": 32,
+      "failed_requests": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 1.454,
+      "total_prompt_tokens": 19229,
+      "total_completion_tokens": 2981,
+      "output_tokens_per_s": 2050.7,
+      "total_tokens_per_s": 15278.79,
+      "requests_per_s": 22.014,
+      "ttft_p50_ms": 84.01,
+      "ttft_p95_ms": 214.42,
+      "ttft_p99_ms": 218.91,
+      "ttft_mean_ms": 138.55,
+      "itl_p50_ms": 7.99,
+      "itl_p95_ms": 8.63,
+      "itl_p99_ms": 33.24,
+      "itl_mean_ms": 8.2,
+      "tpot_p50_ms": 6.99,
+      "tpot_p95_ms": 9.21,
+      "e2e_p50_ms": 691.35,
+      "e2e_p95_ms": 1416.42,
+      "composite_accuracy_pct": 95.59,
+      "task_pass_rate_pct": 87.5,
+      "json_parse_rate_pct": 100.0,
+      "json_schema_accuracy_pct": 100.0,
+      "flat_json_accuracy_pct": 97.92,
+      "nested_json_accuracy_pct": 100.0,
+      "tool_name_accuracy_pct": 93.75,
+      "tool_call_accuracy_pct": 92.22,
+      "single_tool_accuracy_pct": 96.94,
+      "multi_tool_accuracy_pct": 87.5,
+      "telemetry": {
+        "gpu": {
+          "samples": 5,
+          "peak_vram_mib": 6472.0,
+          "peak_vram_gb": 6.32,
+          "mean_vram_mib": 6472.0,
+          "mean_vram_gb": 6.32,
+          "total_vram_mib": 8188.0,
+          "peak_vram_pct": 79.04,
+          "mean_gpu_util_pct": 100.0,
+          "peak_gpu_util_pct": 100.0,
+          "mean_power_watts": 0.0,
+          "peak_power_watts": 0.0,
+          "peak_temp_c": 59.8
+        },
+        "vllm": {
+          "samples": 5,
+          "peak_kv_cache_pct": 3.75,
+          "mean_kv_cache_pct": 2.09,
+          "peak_running_requests": 32.0,
+          "peak_waiting_requests": 0.0,
+          "preemptions_delta": 0
+        }
+      },
+      "tokens_per_s_per_gb_vram": 324.48,
+      "tokens_per_s_per_watt": 0.0,
+      "category_breakdown": {
+        "flat_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 97.92,
+          "pass_rate_pct": 87.5
+        },
+        "nested_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "single_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 96.94,
+          "pass_rate_pct": 75.0
+        },
+        "multi_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 87.5,
+          "pass_rate_pct": 87.5
+        }
+      },
+      "sample_failures": [
+        {
+          "item_id": "flat_04_vllm_flags",
+          "category": "flat_json",
+          "composite_score": 0.833,
+          "reasons": [
+            "field_mismatch(model_id): expected='Qwen/Qwen2.5-72B-Instruct', actual='Qwen'",
+            "field_mismatch(kv_cache_dtype): expected='fp8', actual='auto'"
+          ]
+        },
+        {
+          "item_id": "tool_single_05_logs",
+          "category": "single_tool",
+          "composite_score": 0.825,
+          "reasons": [
+            "query_inference_logs.arg_mismatch(min_latency_ms): expected=2000, actual=None",
+            "query_inference_logs.arg_mismatch(status_code): expected=504, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_single_07_scale_dryrun",
+          "category": "single_tool",
+          "composite_score": 0.93,
+          "reasons": [
+            "scale_deployment.arg_mismatch(dry_run): expected=True, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_multi_08_abstain_missing_params",
+          "category": "multi_tool",
+          "composite_score": 0.0,
+          "reasons": [
+            "unexpected_tool_call: ['rollback_release']"
+          ]
+        }
+      ]
+    }
+  ]
+}

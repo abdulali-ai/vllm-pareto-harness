@@ -1,0 +1,70 @@
+name: rtx4060-qwen25-3b-vram-stress
+description: >-
+  Tight-VRAM 8 GB stress sweep on Qwen2.5-3B-Instruct demonstrating BF16 KV-cache saturation
+  under high concurrency versus FP8 and AWQ headroom.
+dataset_path: evals/structured_tool_eval.jsonl
+output_dir: results/rtx4060_qwen25_3b
+host: 127.0.0.1
+port: 8000
+concurrencies: [1, 4, 8, 16, 32]
+decoding_mode: unconstrained
+warmup_requests: 2
+repeats_per_concurrency: 1
+max_tokens: 448
+temperature: 0.0
+request_timeout_s: 150.0
+server_startup_timeout_s: 240.0
+telemetry_poll_interval_s: 0.30
+skip_unsupported_precisions: true
+
+sla:
+  max_ttft_p95_ms: 600.0
+  max_itl_p95_ms: 50.0
+  max_accuracy_drop_pp: 2.0
+
+profiles:
+  - name: bf16
+    precision_family: bf16
+    model: Qwen/Qwen2.5-3B-Instruct
+    dtype: bfloat16
+    quantization: null
+    kv_cache_dtype: auto
+    gpu_memory_utilization: 0.90
+    max_model_len: 1536
+    max_num_seqs: 32
+    enforce_eager: true
+    enable_auto_tool_choice: true
+    tool_call_parser: hermes
+    min_compute_capability: [8, 0]
+    is_baseline: true
+    notes: "BF16 3B (~6.2 GB weights) — tight KV-cache budget on 8 GB GPU"
+
+  - name: fp8_dynamic
+    precision_family: fp8
+    model: Qwen/Qwen2.5-3B-Instruct
+    dtype: auto
+    quantization: fp8
+    kv_cache_dtype: fp8
+    gpu_memory_utilization: 0.88
+    max_model_len: 2048
+    max_num_seqs: 64
+    enforce_eager: false
+    enable_auto_tool_choice: true
+    tool_call_parser: hermes
+    min_compute_capability: [8, 9]
+    notes: "On-the-fly FP8 weights + FP8 KV-cache (~3.2 GB weights)"
+
+  - name: awq
+    precision_family: awq
+    model: Qwen/Qwen2.5-3B-Instruct-AWQ
+    dtype: half
+    quantization: awq_marlin
+    kv_cache_dtype: auto
+    gpu_memory_utilization: 0.88
+    max_model_len: 2048
+    max_num_seqs: 64
+    enforce_eager: false
+    enable_auto_tool_choice: true
+    tool_call_parser: hermes
+    min_compute_capability: [8, 0]
+    notes: "4-bit AWQ Marlin (~2.0 GB weights)"

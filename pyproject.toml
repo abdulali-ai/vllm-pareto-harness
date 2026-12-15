@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vllm-pareto"
+version = "0.1.0"
+description = "Automated vLLM quantization, concurrency, and structured-output/tool-calling Pareto benchmarking harness."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "httpx>=0.27.0",
+    "jsonschema>=4.23.0",
+    "matplotlib>=3.9.0",
+    "numpy>=1.26.0",
+    "pydantic>=2.9.0",
+    "pyyaml>=6.0.2",
+    "rich>=13.9.0",
+    "typer>=0.12.5",
+]
+
+[project.optional-dependencies]
+server = [
+    "vllm>=0.7.0",
+]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "aiohttp>=3.10.0",
+]
+
+[project.scripts]
+vllm-pareto = "vllm_pareto.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vllm_pareto"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
