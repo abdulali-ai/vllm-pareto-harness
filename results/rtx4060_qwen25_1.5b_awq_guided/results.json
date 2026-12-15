@@ -1,0 +1,421 @@
+{
+  "name": "rtx4060-qwen25-1.5b-pareto",
+  "description": "RTX 4060 (8 GB VRAM, SM 8.9 Ada Lovelace) quantization x concurrency Pareto sweep on Qwen2.5-1.5B-Instruct comparing BF16, FP8 (W8A8), FP8 + FP8 KV-cache, and AWQ (W4A16). NVFP4 is declared with SM 10.0 requirement and automatically skipped on Ada Lovelace.",
+  "timestamp_utc": "2026-12-15T08:51:16Z",
+  "hardware": {
+    "index": 0,
+    "name": "NVIDIA GeForce RTX 4060",
+    "total_vram_mib": 8188.0,
+    "total_vram_gb": 8.0,
+    "compute_capability": [
+      8,
+      9
+    ],
+    "sm": "SM 8.9",
+    "driver_version": "620.73.04",
+    "host_os": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43"
+  },
+  "vllm_version": "0.35.0",
+  "dataset_path": "evals/structured_tool_eval.jsonl",
+  "dataset_size": 32,
+  "decoding_mode": "guided",
+  "concurrencies": [
+    1,
+    16,
+    32
+  ],
+  "sla": {
+    "max_ttft_p95_ms": 500.0,
+    "max_itl_p95_ms": 40.0,
+    "max_accuracy_drop_pp": 2.0
+  },
+  "profiles": {
+    "awq": {
+      "model": "Qwen/Qwen2.5-1.5B-Instruct-AWQ",
+      "precision_family": "awq",
+      "dtype": "auto",
+      "quantization": null,
+      "kv_cache_dtype": "auto",
+      "is_baseline": false,
+      "notes": "4-bit AWQ (W4A16) via Marlin Tensor Core kernels",
+      "startup_time_s": 23.09,
+      "memory_footprint": {
+        "model_weights_gib": 1.09,
+        "kv_cache_tokens_capacity": 174080,
+        "kv_cache_max_concurrency_est": 85.0
+      }
+    }
+  },
+  "skipped_profiles": [],
+  "runs": [
+    {
+      "profile_name": "awq",
+      "precision_family": "awq",
+      "model": "awq",
+      "concurrency": 1,
+      "decoding_mode": "guided",
+      "total_requests": 32,
+      "successful_requests": 32,
+      "failed_requests": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 16.581,
+      "total_prompt_tokens": 19229,
+      "total_completion_tokens": 2981,
+      "output_tokens_per_s": 179.79,
+      "total_tokens_per_s": 1339.49,
+      "requests_per_s": 1.93,
+      "ttft_p50_ms": 33.76,
+      "ttft_p95_ms": 70.27,
+      "ttft_p99_ms": 127.84,
+      "ttft_mean_ms": 46.24,
+      "itl_p50_ms": 5.36,
+      "itl_p95_ms": 5.55,
+      "itl_p99_ms": 19.89,
+      "itl_mean_ms": 5.67,
+      "tpot_p50_ms": 5.33,
+      "tpot_p95_ms": 5.34,
+      "e2e_p50_ms": 394.62,
+      "e2e_p95_ms": 1051.91,
+      "composite_accuracy_pct": 95.59,
+      "task_pass_rate_pct": 87.5,
+      "json_parse_rate_pct": 100.0,
+      "json_schema_accuracy_pct": 100.0,
+      "flat_json_accuracy_pct": 97.92,
+      "nested_json_accuracy_pct": 100.0,
+      "tool_name_accuracy_pct": 93.75,
+      "tool_call_accuracy_pct": 92.22,
+      "single_tool_accuracy_pct": 96.94,
+      "multi_tool_accuracy_pct": 87.5,
+      "telemetry": {
+        "gpu": {
+          "samples": 52,
+          "peak_vram_mib": 6472.0,
+          "peak_vram_gb": 6.32,
+          "mean_vram_mib": 6433.7,
+          "mean_vram_gb": 6.28,
+          "total_vram_mib": 8188.0,
+          "peak_vram_pct": 79.04,
+          "mean_gpu_util_pct": 99.6,
+          "peak_gpu_util_pct": 100.0,
+          "mean_power_watts": 0.0,
+          "peak_power_watts": 0.0,
+          "peak_temp_c": 57.7
+        },
+        "vllm": {
+          "samples": 52,
+          "peak_kv_cache_pct": 0.7,
+          "mean_kv_cache_pct": 0.35,
+          "peak_running_requests": 1.0,
+          "peak_waiting_requests": 0.0,
+          "preemptions_delta": 0
+        }
+      },
+      "tokens_per_s_per_gb_vram": 28.45,
+      "tokens_per_s_per_watt": 0.0,
+      "category_breakdown": {
+        "flat_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 97.92,
+          "pass_rate_pct": 87.5
+        },
+        "nested_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "single_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 96.94,
+          "pass_rate_pct": 75.0
+        },
+        "multi_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 87.5,
+          "pass_rate_pct": 87.5
+        }
+      },
+      "sample_failures": [
+        {
+          "item_id": "flat_04_vllm_flags",
+          "category": "flat_json",
+          "composite_score": 0.833,
+          "reasons": [
+            "field_mismatch(model_id): expected='Qwen/Qwen2.5-72B-Instruct', actual='Qwen'",
+            "field_mismatch(kv_cache_dtype): expected='fp8', actual='auto'"
+          ]
+        },
+        {
+          "item_id": "tool_single_05_logs",
+          "category": "single_tool",
+          "composite_score": 0.825,
+          "reasons": [
+            "query_inference_logs.arg_mismatch(min_latency_ms): expected=2000, actual=None",
+            "query_inference_logs.arg_mismatch(status_code): expected=504, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_single_07_scale_dryrun",
+          "category": "single_tool",
+          "composite_score": 0.93,
+          "reasons": [
+            "scale_deployment.arg_mismatch(dry_run): expected=True, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_multi_08_abstain_missing_params",
+          "category": "multi_tool",
+          "composite_score": 0.0,
+          "reasons": [
+            "unexpected_tool_call: ['rollback_release']"
+          ]
+        }
+      ]
+    },
+    {
+      "profile_name": "awq",
+      "precision_family": "awq",
+      "model": "awq",
+      "concurrency": 16,
+      "decoding_mode": "guided",
+      "total_requests": 32,
+      "successful_requests": 32,
+      "failed_requests": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 2.089,
+      "total_prompt_tokens": 19229,
+      "total_completion_tokens": 2981,
+      "output_tokens_per_s": 1426.91,
+      "total_tokens_per_s": 10631.2,
+      "requests_per_s": 15.317,
+      "ttft_p50_ms": 67.79,
+      "ttft_p95_ms": 122.65,
+      "ttft_p99_ms": 126.88,
+      "ttft_mean_ms": 77.86,
+      "itl_p50_ms": 6.4,
+      "itl_p95_ms": 12.61,
+      "itl_p99_ms": 24.86,
+      "itl_mean_ms": 7.16,
+      "tpot_p50_ms": 6.3,
+      "tpot_p95_ms": 7.12,
+      "e2e_p50_ms": 529.75,
+      "e2e_p95_ms": 1283.82,
+      "composite_accuracy_pct": 95.59,
+      "task_pass_rate_pct": 87.5,
+      "json_parse_rate_pct": 100.0,
+      "json_schema_accuracy_pct": 100.0,
+      "flat_json_accuracy_pct": 97.92,
+      "nested_json_accuracy_pct": 100.0,
+      "tool_name_accuracy_pct": 93.75,
+      "tool_call_accuracy_pct": 92.22,
+      "single_tool_accuracy_pct": 96.94,
+      "multi_tool_accuracy_pct": 87.5,
+      "telemetry": {
+        "gpu": {
+          "samples": 7,
+          "peak_vram_mib": 6472.0,
+          "peak_vram_gb": 6.32,
+          "mean_vram_mib": 6472.0,
+          "mean_vram_gb": 6.32,
+          "total_vram_mib": 8188.0,
+          "peak_vram_pct": 79.04,
+          "mean_gpu_util_pct": 100.0,
+          "peak_gpu_util_pct": 100.0,
+          "mean_power_watts": 0.0,
+          "peak_power_watts": 0.0,
+          "peak_temp_c": 58.9
+        },
+        "vllm": {
+          "samples": 7,
+          "peak_kv_cache_pct": 2.57,
+          "mean_kv_cache_pct": 1.52,
+          "peak_running_requests": 16.0,
+          "peak_waiting_requests": 0.0,
+          "preemptions_delta": 0
+        }
+      },
+      "tokens_per_s_per_gb_vram": 225.78,
+      "tokens_per_s_per_watt": 0.0,
+      "category_breakdown": {
+        "flat_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 97.92,
+          "pass_rate_pct": 87.5
+        },
+        "nested_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "single_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 96.94,
+          "pass_rate_pct": 75.0
+        },
+        "multi_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 87.5,
+          "pass_rate_pct": 87.5
+        }
+      },
+      "sample_failures": [
+        {
+          "item_id": "flat_04_vllm_flags",
+          "category": "flat_json",
+          "composite_score": 0.833,
+          "reasons": [
+            "field_mismatch(model_id): expected='Qwen/Qwen2.5-72B-Instruct', actual='Qwen'",
+            "field_mismatch(kv_cache_dtype): expected='fp8', actual='auto'"
+          ]
+        },
+        {
+          "item_id": "tool_single_05_logs",
+          "category": "single_tool",
+          "composite_score": 0.825,
+          "reasons": [
+            "query_inference_logs.arg_mismatch(min_latency_ms): expected=2000, actual=None",
+            "query_inference_logs.arg_mismatch(status_code): expected=504, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_single_07_scale_dryrun",
+          "category": "single_tool",
+          "composite_score": 0.93,
+          "reasons": [
+            "scale_deployment.arg_mismatch(dry_run): expected=True, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_multi_08_abstain_missing_params",
+          "category": "multi_tool",
+          "composite_score": 0.0,
+          "reasons": [
+            "unexpected_tool_call: ['rollback_release']"
+          ]
+        }
+      ]
+    },
+    {
+      "profile_name": "awq",
+      "precision_family": "awq",
+      "model": "awq",
+      "concurrency": 32,
+      "decoding_mode": "guided",
+      "total_requests": 32,
+      "successful_requests": 32,
+      "failed_requests": 0,
+      "error_rate_pct": 0.0,
+      "wall_time_s": 1.48,
+      "total_prompt_tokens": 19229,
+      "total_completion_tokens": 2981,
+      "output_tokens_per_s": 2014.54,
+      "total_tokens_per_s": 15009.4,
+      "requests_per_s": 21.625,
+      "ttft_p50_ms": 135.2,
+      "ttft_p95_ms": 220.72,
+      "ttft_p99_ms": 221.21,
+      "ttft_mean_ms": 148.84,
+      "itl_p50_ms": 7.99,
+      "itl_p95_ms": 8.55,
+      "itl_p99_ms": 33.34,
+      "itl_mean_ms": 8.19,
+      "tpot_p50_ms": 6.95,
+      "tpot_p95_ms": 9.62,
+      "e2e_p50_ms": 698.55,
+      "e2e_p95_ms": 1437.29,
+      "composite_accuracy_pct": 95.59,
+      "task_pass_rate_pct": 87.5,
+      "json_parse_rate_pct": 100.0,
+      "json_schema_accuracy_pct": 100.0,
+      "flat_json_accuracy_pct": 97.92,
+      "nested_json_accuracy_pct": 100.0,
+      "tool_name_accuracy_pct": 93.75,
+      "tool_call_accuracy_pct": 92.22,
+      "single_tool_accuracy_pct": 96.94,
+      "multi_tool_accuracy_pct": 87.5,
+      "telemetry": {
+        "gpu": {
+          "samples": 5,
+          "peak_vram_mib": 6472.0,
+          "peak_vram_gb": 6.32,
+          "mean_vram_mib": 6472.0,
+          "mean_vram_gb": 6.32,
+          "total_vram_mib": 8188.0,
+          "peak_vram_pct": 79.04,
+          "mean_gpu_util_pct": 100.0,
+          "peak_gpu_util_pct": 100.0,
+          "mean_power_watts": 0.0,
+          "peak_power_watts": 0.0,
+          "peak_temp_c": 59.8
+        },
+        "vllm": {
+          "samples": 5,
+          "peak_kv_cache_pct": 3.71,
+          "mean_kv_cache_pct": 2.08,
+          "peak_running_requests": 32.0,
+          "peak_waiting_requests": 0.0,
+          "preemptions_delta": 0
+        }
+      },
+      "tokens_per_s_per_gb_vram": 318.76,
+      "tokens_per_s_per_watt": 0.0,
+      "category_breakdown": {
+        "flat_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 97.92,
+          "pass_rate_pct": 87.5
+        },
+        "nested_json": {
+          "count": 8.0,
+          "composite_accuracy_pct": 100.0,
+          "pass_rate_pct": 100.0
+        },
+        "single_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 96.94,
+          "pass_rate_pct": 75.0
+        },
+        "multi_tool": {
+          "count": 8.0,
+          "composite_accuracy_pct": 87.5,
+          "pass_rate_pct": 87.5
+        }
+      },
+      "sample_failures": [
+        {
+          "item_id": "flat_04_vllm_flags",
+          "category": "flat_json",
+          "composite_score": 0.833,
+          "reasons": [
+            "field_mismatch(model_id): expected='Qwen/Qwen2.5-72B-Instruct', actual='Qwen'",
+            "field_mismatch(kv_cache_dtype): expected='fp8', actual='auto'"
+          ]
+        },
+        {
+          "item_id": "tool_single_05_logs",
+          "category": "single_tool",
+          "composite_score": 0.825,
+          "reasons": [
+            "query_inference_logs.arg_mismatch(min_latency_ms): expected=2000, actual=None",
+            "query_inference_logs.arg_mismatch(status_code): expected=504, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_single_07_scale_dryrun",
+          "category": "single_tool",
+          "composite_score": 0.93,
+          "reasons": [
+            "scale_deployment.arg_mismatch(dry_run): expected=True, actual=None"
+          ]
+        },
+        {
+          "item_id": "tool_multi_08_abstain_missing_params",
+          "category": "multi_tool",
+          "composite_score": 0.0,
+          "reasons": [
+            "unexpected_tool_call: ['rollback_release']"
+          ]
+        }
+      ]
+    }
+  ]
+}
